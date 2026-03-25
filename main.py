@@ -164,13 +164,16 @@ async def main():
     print(f"\nПоиск...\n")
     connector = aiohttp.TCPConnector(ssl=False)
     async with aiohttp.ClientSession(connector=connector) as session:
-        await asyncio.gather(
-            nbg_rate(session, base_code, target_code, quantity, rates),
-            exchange_rate(session, base_code, target_code, quantity, rates),
-            nbu_rate(session, base_code, target_code, quantity, rates),
-            coingecko_rate(session, base_code, target_code, quantity, rates),
-            nbp_rate(session, base_code, target_code, quantity, rates)
-        )
+        try:
+            async with asyncio.TaskGroup() as tg:
+                tg.create_task(nbg_rate(session, base_code, target_code, quantity, rates))
+                tg.create_task(exchange_rate(session, base_code, target_code, quantity, rates))
+                tg.create_task(nbu_rate(session, base_code, target_code, quantity, rates))
+                tg.create_task(coingecko_rate(session, base_code, target_code, quantity, rates))
+                tg.create_task(nbp_rate(session, base_code, target_code, quantity, rates))
+        except ExceptionGroup as eg:
+            # Если несколько задач упадут, ExceptionGroup соберет все ошибки
+            print(f"Произошли ошибки при выполнении запросов: {eg}")
     if rates:
         best_buy_val, best_buy_total, best_buy_name = min(rates)
         best_sell_val, best_sell_total, best_sell_name = max(rates)
