@@ -25,7 +25,11 @@ CURRENCY_MAP = {
     "китайский юань": "CNY",
     "юань": "CNY",
     "канадский доллар": "CAD",
-    "австралийский доллар": "AUD"
+    "австралийский доллар": "AUD",
+    "молдавский лей": "MDL",  
+    "лей": "MDL",             
+    "турецкая лира": "TRY",   
+    "лира": "TRY"
 }
 
 
@@ -146,18 +150,18 @@ async def main():
     except ValueError:
         print("Ошибка: количество должно быть числом.")
         return 
+    # Проверка: если ввели неправильное название
+    base_code = CURRENCY_MAP.get(base_currency)
+    target_code = CURRENCY_MAP.get(target_currency)
+    if not base_code or not target_code:
+        print("Ошибка: вы написали неправильное название валюты.")
+        return
     if base_currency == target_currency:
         print("-" * 50)
         print(f"Курс {base_currency}/{target_currency}: 1.0000")
         print("-" * 40)
         return 
     print(f"\nПоиск...\n")
-    base_code = CURRENCY_MAP.get(base_currency)
-    target_code = CURRENCY_MAP.get(target_currency)
-    # Проверка: если ввели неправильное название
-    if not base_code or not target_code:
-        print("Ошибка: вы написали неправильное название валюты.")
-        return
     connector = aiohttp.TCPConnector(ssl=False)
     async with aiohttp.ClientSession(connector=connector) as session:
         await asyncio.gather(
@@ -177,7 +181,7 @@ async def main():
         # Используем min (best_buy), потому что чем ниже курс, тем дешевле обойдется покупка базовой валюты за целевую
         print(f"Лучший для обмена {target_code} на {base_code}: [{best_buy_name}] "f"Курс: {best_buy_val:.4f} -> В этом банке покупка {base_code} обойдется дешевле всего")    
     else:
-        print("Не удалось получить данные. Возможно, название валюты написано неправильно.")
+        print("Не удалось получить данные.")
 
 
 if __name__ == "__main__":
